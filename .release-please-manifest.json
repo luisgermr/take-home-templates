@@ -1,5 +1,5 @@
 {
   "api-nest": "0.1.0",
-  "api-fastapi": "0.1.0",
+  "api-fastapi": "0.2.0",
   "web": "0.1.0"
 }
