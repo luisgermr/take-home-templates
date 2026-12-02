@@ -1,7 +1,11 @@
 # Take-home challenge templates
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
-[![Coverage Status](https://coveralls.io/repos/github/OWNER/REPO/badge.svg?branch=main)](https://coveralls.io/github/OWNER/REPO?branch=main)
+[![CI](https://github.com/luisgermr/take-home-templates/actions/workflows/ci.yml/badge.svg)](https://github.com/luisgermr/take-home-templates/actions/workflows/ci.yml)
+[![Coverage Status](https://coveralls.io/repos/github/luisgermr/take-home-templates/badge.svg?branch=main)](https://coveralls.io/github/luisgermr/take-home-templates?branch=main)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
+[![api-nest](https://img.shields.io/github/v/release/luisgermr/take-home-templates?filter=api-nest-v*&label=api-nest&sort=semver)](https://github.com/luisgermr/take-home-templates/releases?q=api-nest&expanded=true)
+[![api-fastapi](https://img.shields.io/github/v/release/luisgermr/take-home-templates?filter=api-fastapi-v*&label=api-fastapi&sort=semver)](https://github.com/luisgermr/take-home-templates/releases?q=api-fastapi&expanded=true)
+[![web](https://img.shields.io/github/v/release/luisgermr/take-home-templates?filter=web-v*&label=web&sort=semver)](https://github.com/luisgermr/take-home-templates/releases?q=web&expanded=true)
 
 Production-minded starting point for full-stack take-home challenges. One example resource (`tasks`) runs
 through every layer, so a new feature is a copy of a known-good path, not a blank page.
@@ -119,8 +123,8 @@ npm run format:check && npm run lint && npm run typecheck && npm test
   (`feat:`, `fix:`, `feat!:`) on `main` → release-please keeps a release PR per app with its
   CHANGELOG and SemVer bump. Merging it tags `<app>-vX.Y.Z`, creates the GitHub release and pushes
   `ghcr.io/<owner>/<repo>/<app>:X.Y.Z` and `:latest`.
-- **Deployment**: every app is a Docker image (multi-stage, non-root, healthcheck). `render.yaml` is
-  a Render Blueprint (Postgres + API + web). Any container host works: set `DATABASE_URL`, `PORT`,
+- **Deployment**: target is Vercel (not configured yet). Every app also ships a Docker image
+  (multi-stage, non-root, healthcheck) for any container host: set `DATABASE_URL`, `PORT`,
   `CORS_ORIGIN` on the API and `API_HOST_PORT` on the web.
 
 ## Configuration
@@ -155,5 +159,8 @@ missing. Never commit real secrets.
   fast-changing lists.
 - Timestamps are set by the domain (injected `Clock`), not by the DB, so rules and tests are
   deterministic.
+- npm lockfiles: if `npm ci` fails on Linux/CI with `Missing: … from lock file`, the lock was
+  written on another OS without optional platform packages. Regenerate it from scratch
+  (`rm -rf node_modules package-lock.json && npm install`).
 - Migrations run on startup: right for one instance. With several replicas, run them as a separate
   release step.
