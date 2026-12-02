@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "separate-pull-requests": true,
+  "packages": {
+    "api-nest": { "release-type": "node", "component": "api-nest" },
+    "api-fastapi": { "release-type": "python", "component": "api-fastapi" },
+    "web": { "release-type": "node", "component": "web" }
+  }
+}

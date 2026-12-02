@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-nest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api-nest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: api-nest/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:cov # unit + integration (Testcontainers uses the runner's Docker)
+      - uses: coverallsapp/github-action@v2
+        with:
+          file: api-nest/coverage/lcov.info
+          base-path: api-nest
+          flag-name: api-nest
+          parallel: true
+
+  api-fastapi:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api-fastapi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy src tests
+      - run: uv run pytest --cov --cov-report=lcov
+      - uses: coverallsapp/github-action@v2
+        with:
+          file: api-fastapi/coverage.lcov
+          base-path: api-fastapi
+          flag-name: api-fastapi
+          parallel: true
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:cov
+      - run: npm run build
+      - uses: coverallsapp/github-action@v2
+        with:
+          file: web/coverage/web/lcov.info
+          base-path: web
+          flag-name: web
+          parallel: true
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --profile nest --profile fastapi build
+
+  coverage:
+    needs: [api-nest, api-fastapi, web]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: coverallsapp/github-action@v2
+        with:
+          parallel-finished: true
+          carryforward: api-nest,api-fastapi,web
