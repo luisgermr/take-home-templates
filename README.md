@@ -27,11 +27,11 @@ docker compose --profile nest down -v          # stop and wipe the DB (each back
 Local development (hot reload): start only the DB, then each app.
 
 ```bash
-docker compose up -d db
+cp .env.example .env && docker compose up -d db
 cd api-nest && cp .env.example .env && npm ci && npm run start:dev
 cd api-fastapi && cp .env.example .env && uv sync && uv run alembic upgrade head \
   && uv run uvicorn app.main:create_app --factory --reload
-cd web && npm ci && npm start                  # proxies /api to :3000 (edit proxy.conf.json for :8000)
+cd web && cp .env.example .env && npm ci && npm start   # proxies /api to API_TARGET (:3000 or :8000)
 ```
 
 ## API contract
@@ -131,8 +131,12 @@ npm run format:check && npm run lint && npm run typecheck && npm test
 | `PORT`          | api-nest    | `3000`                                                                                 |
 | `CORS_ORIGIN`   | APIs        | `http://localhost:4200`                                                                |
 | `API_HOST_PORT` | web (nginx) | `api-nest:3000`                                                                        |
+| `API_TARGET`    | web (dev)   | `http://localhost:3000`                                                                |
+| `POSTGRES_*`    | compose     | `POSTGRES_USER=app` (root `.env`, read by docker compose)                              |
 
-The APIs validate config at startup and fail fast if `DATABASE_URL` is missing. Never commit `.env`.
+Each app (and the root, for docker compose) has a committed `.env.example` and a git-ignored `.env`:
+`cp .env.example .env`. The APIs validate config at startup and fail fast if `DATABASE_URL` is
+missing. Never commit real secrets.
 
 ## Adding a feature (checklist)
 
